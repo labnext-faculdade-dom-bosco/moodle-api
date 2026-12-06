@@ -16,9 +16,16 @@ Base de uma API em FastAPI que consome os web services REST do Moodle.
 │
 └── app/
     ├── __init__.py
-    ├── main.py           # Cria o FastAPI e registra as rotas
+    ├── main.py           # Cria o FastAPI, registra as rotas e o tratador de erros do Moodle
     ├── config.py         # Lê as configurações do .env (pydantic-settings)
     ├── moodle_client.py  # Função genérica pra chamar qualquer wsfunction do Moodle
+    ├── routers/
+    │   ├── moodle.py     # Exemplos: site-info, courses, course-content
+    │   └── tracking.py   # GET /tracking/course/{course_id}
+    ├── schemas/
+    │   └── tracking.py   # Modelos Pydantic do tracking (CourseTracking etc.)
+    └── services/
+        └── tracking.py   # Regras que montam o tracking a partir do Moodle
     └── routers/
         ├── __init__.py
         └── moodle.py     # GET /moodle/site-info e GET /moodle/courses (exemplos)
@@ -38,6 +45,25 @@ Pra adicionar um endpoint novo: cria uma função em algum arquivo de
 igual os dois exemplos em `app/routers/moodle.py`. Não precisa mexer no
 `moodle_client.py` a não ser que precise de algo diferente de uma chamada
 REST simples.
+
+## Tracking de atividades
+
+`GET /tracking/course/{course_id}` devolve, para cada aluno matriculado na
+disciplina, o status de cada tarefa e prova.
+
+| Status | Quando |
+|---|---|
+| `submitted` | entregou a tarefa / finalizou a prova |
+| `late` | entregou depois do prazo |
+| `in_progress` | prova iniciada e não finalizada |
+| `pending` | sem entrega e ainda dentro do prazo (ou sem prazo) |
+| `missing` | sem entrega e prazo vencido |
+
+`last_access` vem `null` quando o aluno nunca acessou o Moodle. Só entram
+usuários com o papel `student`.
+
+Erros do Moodle (token inválido, curso inexistente, Moodle fora do ar)
+viram resposta `502` com uma mensagem descrevendo a falha em `detail` e o código em `moodle_errorcode`.
 
 ## Dev: rodando com venv
 
