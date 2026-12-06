@@ -16,6 +16,7 @@ async def get_courses():
     """Retorna as disciplinas cadastradas no Moodle."""
     return await call_moodle_function("core_course_get_courses")
 
+
 @router.get("/course-content")
 async def get_course_content(course_id: int):
     """Retorna as atividades de uma disciplina cadastradas no Moodle."""
